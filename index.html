@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>AI Shopping Assistant</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			max-width: 800px;
+			margin: 40px auto;
+			padding: 0 20px;
+		}
+
+		h1 {
+			margin-bottom: 10px;
+		}
+
+		#chat {
+			border: 1px solid #ccc;
+			border-radius: 8px;
+			padding: 16px;
+			min-height: 300px;
+			margin-bottom: 16px;
+			background: #fafafa;
+		}
+
+		.message {
+			margin-bottom: 12px;
+			padding: 10px 12px;
+			border-radius: 8px;
+		}
+
+		.user {
+			background: #e8f0fe;
+		}
+
+		.assistant {
+			background: #f1f3f4;
+		}
+
+		.controls {
+			display: flex;
+			gap: 10px;
+		}
+
+		input {
+			flex: 1;
+			padding: 10px;
+			font-size: 16px;
+		}
+
+		button {
+			padding: 10px 16px;
+			font-size: 16px;
+			cursor: pointer;
+		}
+	</style>
+</head>
+<body>
+<h1>AI Shopping Assistant</h1>
+<p>Ask for clothing recommendations and the assistant will remember the conversation.</p>
+
+<div id="chat"></div>
+
+<div class="controls">
+	<input id="messageInput" type="text" placeholder="Ask for something..." />
+	<button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+	const workerUrl = "http://127.0.0.1:8787";
+	const history = [];
+
+	async function sendMessage() {
+		const input = document.getElementById("messageInput");
+		const chat = document.getElementById("chat");
+		const message = input.value.trim();
+
+		if (!message) return;
+
+		chat.innerHTML += `<div class="message user"><strong>You:</strong> ${message}</div>`;
+
+		const response = await fetch(workerUrl, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				message,
+				history
+			})
+		});
+
+		const data = await response.json();
+
+		history.push({ role: "user", content: message });
+		history.push({ role: "assistant", content: data.reply });
+
+		chat.innerHTML += `<div class="message assistant"><strong>AI:</strong> ${data.reply}</div>`;
+		input.value = "";
+	}
+</script>
+</body>
+</html>
